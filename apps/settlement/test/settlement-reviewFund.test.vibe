@@ -226,6 +226,51 @@ layer(Layer.mergeAll(Started, webCrypto), { excludeTestServices: true, timeout: 
     })
     try same(zeroVault.status, 400)
 
+    const oversizedSolanaVault = try ask("/api/v1/operator/review-funds", "POST", { origin: "https://slop.test" }, {
+      fundId: "oversized-vault-fund",
+      projectId: "solana-demo",
+      sponsorName: "Acme Foundation",
+      network: "solana-mainnet",
+      vault: "z".repeat(44),
+      assetAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      assetDecimals: 6,
+      feePerDecisionBase: "25000000",
+      maintainerCapBase: "50000000",
+      monthlyBudgetBase: "75000000",
+      effectiveFromPeriod: "2027-01",
+    })
+    try same(oversizedSolanaVault.status, 400)
+
+    const undersizedSolanaAsset = try ask("/api/v1/operator/review-funds", "POST", { origin: "https://slop.test" }, {
+      fundId: "undersized-asset-fund",
+      projectId: "solana-demo",
+      sponsorName: "Acme Foundation",
+      network: "solana-mainnet",
+      vault: "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV",
+      assetAddress: "QLbz7JHiBTspS962RLKV8GndWFwiEaqKL",
+      assetDecimals: 6,
+      feePerDecisionBase: "25000000",
+      maintainerCapBase: "50000000",
+      monthlyBudgetBase: "75000000",
+      effectiveFromPeriod: "2027-01",
+    })
+    try same(undersizedSolanaAsset.status, 400)
+
+    const solanaCreated = try ask("/api/v1/operator/review-funds", "POST", { origin: "https://slop.test" }, {
+      fundId: "solana-fund",
+      projectId: "solana-demo",
+      sponsorName: "Acme Foundation",
+      network: "solana-mainnet",
+      vault: "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV",
+      assetAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      assetDecimals: 6,
+      feePerDecisionBase: "25000000",
+      maintainerCapBase: "50000000",
+      monthlyBudgetBase: "75000000",
+      effectiveFromPeriod: "2027-01",
+    })
+    try same(solanaCreated.status, 201)
+
     const retroactiveCreate = try ask("/api/v1/operator/review-funds", "POST", { origin: "https://slop.test" }, {
       fundId: "retroactive-fund",
       projectId: "demo",
